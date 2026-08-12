@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Emotion Detection System</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+
+        <div class="logo">
+            EmotionAI
+        </div>
+
+        <ul class="nav-links">
+            <li>
+                <a href="/">Home</a>
+            </li>
+
+            <li>
+                <a href="#">About</a>
+            </li>
+
+            <li>
+                <a href="#">How It Works</a>
+            </li>
+        </ul>
+
+    </nav>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                AI Powered Emotion Detection
+            </div>
+
+            <h1>
+                Understand Emotions
+                <br>
+                <span>Through AI</span>
+            </h1>
+
+            <p>
+                Detect human emotions in real-time using your webcam.
+                Our AI-powered system analyzes facial expressions
+                and identifies emotions instantly.
+            </p>
+
+            <!-- BUTTON -->
+            <a href="/detect" class="start-btn">
+                Start Emotion Detection →
+            </a>
+
+        </div>
+
+
+        <!-- RIGHT CARD -->
+        <div class="hero-card">
+
+            <div class="camera-icon">
+                📷
+            </div>
+
+            <h3>
+                Real-Time Detection
+            </h3>
+
+            <p>
+                Camera-based emotion analysis
+            </p>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

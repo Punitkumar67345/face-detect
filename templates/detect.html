@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EmotionAI - Emotion Detection</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            height: 80px;
+            background: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 8%;
+
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 700;
+            color: #6366f1;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .back-btn:hover {
+            color: #6366f1;
+        }
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .container {
+            min-height: calc(100vh - 80px);
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            padding: 45px 20px;
+        }
+
+        .title {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 17px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* =========================
+           MAIN CARD
+        ========================= */
+
+        .detection-box {
+            width: 850px;
+            max-width: 100%;
+
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 22px;
+
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.08);
+        }
+
+        /* =========================
+           CAMERA
+        ========================= */
+
+        .camera-container {
+            position: relative;
+
+            width: 100%;
+
+            aspect-ratio: 16 / 9;
+
+            background: #111827;
+
+            border-radius: 16px;
+
+            overflow: hidden;
+        }
+
+        #camera {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            display: none;
+
+            transform: scaleX(-1);
+        }
+
+        #faceCanvas {
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 100%;
+
+            pointer-events: none;
+
+            display: none;
+
+            transform: scaleX(-1);
+        }
+
+        /* =========================
+           CAMERA PLACEHOLDER
+        ========================= */
+
+        .camera-placeholder {
+            position: absolute;
+
+            inset: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            justify-content: center;
+            align-items: center;
+
+            color: white;
+
+            text-align: center;
+        }
+
+        .camera-icon {
+            font-size: 65px;
+            margin-bottom: 15px;
+        }
+
+        .camera-placeholder h3 {
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .camera-placeholder p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        /* =========================
+           CONTROLS
+        ========================= */
+
+        .controls {
+            display: flex;
+
+            justify-content: center;
+
+            gap: 15px;
+
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+
+            padding: 13px 28px;
+
+            border-radius: 10px;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .start-btn {
+            background: #6366f1;
+            color: white;
+        }
+
+        .stop-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            opacity: 0.92;
+        }
+
+        /* =========================
+           STATUS
+        ========================= */
+
+        .status {
+            text-align: center;
+
+            margin-top: 20px;
+
+            font-size: 16px;
+
+            font-weight: 700;
+
+            color: #6b7280;
+        }
+
+        .status.detected {
+            color: #16a34a;
+        }
+
+        .status.error {
+            color: #dc2626;
+        }
+
+        /* =========================
+           RESULT
+        ========================= */
+
+        .result {
+            margin-top: 20px;
+
+            padding: 25px;
+
+            background: #f8fafc;
+
+            border-radius: 15px;
+
+            text-align: center;
+
+            border: 1px solid #e5e7eb;
+        }
+
+        .result-title {
+            color: #6b7280;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin-bottom: 8px;
+        }
+
+        .emotion {
+            font-size: 32px;
+
+            font-weight: 700;
+
+            color: #6366f1;
+
+            min-height: 42px;
+        }
+
+        .confidence {
+            margin-top: 8px;
+
+            color: #6b7280;
+
+            font-size: 15px;
+        }
+
+        /* =========================
+           CONFIDENCE BAR
+        ========================= */
+
+        .confidence-container {
+            width: 100%;
+
+            max-width: 500px;
+
+            margin: 18px auto 0;
+        }
+
+        .confidence-bg {
+            width: 100%;
+
+            height: 9px;
+
+            background: #e5e7eb;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            width: 0%;
+
+            height: 100%;
+
+            background: #6366f1;
+
+            border-radius: 20px;
+
+            transition: width 0.3s ease;
+        }
+
+        /* =========================
+           DETECTED FACES
+        ========================= */
+
+        .face-count {
+            margin-top: 12px;
+
+            color: #6b7280;
+
+            font-size: 14px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 700px) {
+
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .title {
+                font-size: 32px;
+            }
+
+            .detection-box {
+                padding: 15px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            EmotionAI
+        </div>
+
+        <a
+            href="/"
+            class="back-btn"
+        >
+            ← Back to Home
+        </a>
+
+    </nav>
+
+
+    <!-- =========================
+         MAIN
+    ========================= -->
+
+    <main class="container">
+
+        <h1 class="title">
+            Emotion Detection
+        </h1>
+
+        <p class="subtitle">
+            AI-powered real-time facial emotion analysis
+        </p>
+
+
+        <!-- =========================
+             DETECTION CARD
+        ========================= -->
+
+        <div class="detection-box">
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-container">
+
+                <video
+                    id="camera"
+                    autoplay
+                    playsinline
+                ></video>
+
+
+                <canvas
+                    id="faceCanvas"
+                ></canvas>
+
+
+                <div
+                    class="camera-placeholder"
+                    id="placeholder"
+                >
+
+                    <div class="camera-icon">
+                        📷
+                    </div>
+
+                    <h3>
+                        Camera is Off
+                    </h3>
+
+                    <p>
+                        Click "Start Camera" to begin
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- =========================
+                 BUTTONS
+            ========================= -->
+
+            <div class="controls">
+
+                <button
+                    class="start-btn"
+                    id="startButton"
+                    onclick="startCamera()"
+                >
+                    📷 Start Camera
+                </button>
+
+
+                <button
+                    class="stop-btn"
+                    id="stopButton"
+                    onclick="stopCamera()"
+                >
+                    ⛔ Stop Camera
+                </button>
+
+            </div>
+
+
+            <!-- =========================
+                 STATUS
+            ========================= -->
+
+            <div
+                class="status"
+                id="status"
+            >
+                Camera Off
+            </div>
+
+
+            <!-- =========================
+                 RESULT
+            ========================= -->
+
+            <div class="result">
+
+                <div class="result-title">
+                    DETECTED EMOTION
+                </div>
+
+
+                <div
+                    class="emotion"
+                    id="emotion"
+                >
+                    Waiting...
+                </div>
+
+
+                <div
+                    class="confidence"
+                    id="confidence"
+                >
+                    Confidence: --
+                </div>
+
+
+                <!-- CONFIDENCE BAR -->
+
+                <div class="confidence-container">
+
+                    <div class="confidence-bg">
+
+                        <div
+                            class="confidence-fill"
+                            id="confidenceFill"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FACE COUNT -->
+
+                <div
+                    class="face-count"
+                    id="faceCount"
+                >
+                    Faces detected: 0
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- Hidden canvas for capturing frames -->
+
+    <canvas
+        id="captureCanvas"
+        style="display: none;"
+    ></canvas>
+
+
+    <script>
+
+        // =================================================
+        // VARIABLES
+        // =================================================
+
+        let stream = null;
+
+        let captureInterval = null;
+
+        let processing = false;
+
+
+        // =================================================
+        // START CAMERA
+        // =================================================
+
+        async function startCamera() {
+
+            try {
+
+                // Stop previous camera if any
+
+                stopCamera(false);
+
+
+                // Request webcam
+
+                stream =
+                    await navigator.mediaDevices
+                    .getUserMedia({
+
+                        video: {
+
+                            width: {
+                                ideal: 640
+                            },
+
+                            height: {
+                                ideal: 480
+                            },
+
+                            facingMode: "user"
+
+                        },
+
+                        audio: false
+
+                    });
+
+
+                const video =
+                    document.getElementById(
+                        "camera"
+                    );
+
+
+                const placeholder =
+                    document.getElementById(
+                        "placeholder"
+                    );
+
+
+                const faceCanvas =
+                    document.getElementById(
+                        "faceCanvas"
+                    );
+
+
+                video.srcObject =
+                    stream;
+
+
+                video.style.display =
+                    "block";
+
+
+                placeholder.style.display =
+                    "none";
+
+
+                faceCanvas.style.display =
+                    "block";
+
+
+                updateStatus(
+                    "Camera Running...",
+                    false
+                );
+
+
+                document.getElementById(
+                    "emotion"
+                ).innerText =
+                    "Detecting...";
+
+
+                document.getElementById(
+                    "confidence"
+                ).innerText =
+                    "Confidence: --";
+
+
+                document.getElementById(
+                    "confidenceFill"
+                ).style.width =
+                    "0%";
+
+
+                document.getElementById(
+                    "faceCount"
+                ).innerText =
+                    "Faces detected: 0";
+
+
+                // Wait until camera has actual frames
+
+                await video.play();
+
+
+                // Process approximately every 700 ms
+
+                captureInterval =
+                    setInterval(
+                        captureFrame,
+                        700
+                    );
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Camera error:",
+                    error
+                );
+
+
+                updateStatus(
+                    "Camera access denied",
+                    false,
+                    true
+                );
+
+
+                alert(
+                    "Camera access denied or camera is not available."
+                );
+
+            }
+
+        }
+
+
+        // =================================================
+        // STOP CAMERA
+        // =================================================
+
+        function stopCamera(resetUI = true) {
+
+            if (captureInterval !== null) {
+
+                clearInterval(
+                    captureInterval
+                );
+
+                captureInterval = null;
+
+            }
+
+
+            if (stream !== null) {
+
+                stream
+                    .getTracks()
+                    .forEach(
+                        track => track.stop()
+                    );
+
+                stream = null;
+
+            }
+
+
+            const video =
+                document.getElementById(
+                    "camera"
+                );
+
+
+            const placeholder =
+                document.getElementById(
+                    "placeholder"
+                );
+
+
+            const faceCanvas =
+                document.getElementById(
+                    "faceCanvas"
+                );
+
+
+            video.srcObject = null;
+
+
+            video.style.display =
+                "none";
+
+
+            placeholder.style.display =
+                "flex";
+
+
+            faceCanvas.style.display =
+                "none";
+
+
+            clearFaceBoxes();
+
+
+            processing = false;
+
+
+            if (resetUI) {
+
+                updateStatus(
+                    "Camera Off",
+                    false
+                );
+
+
+                document.getElementById(
+                    "emotion"
+                ).innerText =
+                    "Waiting...";
+
+
+                document.getElementById(
+                    "confidence"
+                ).innerText =
+                    "Confidence: --";
+
+
+                document.getElementById(
+                    "confidenceFill"
+                ).style.width =
+                    "0%";
+
+
+                document.getElementById(
+                    "faceCount"
+                ).innerText =
+                    "Faces detected: 0";
+
+            }
+
+        }
+
+
+        // =================================================
+        // CAPTURE FRAME
+        // =================================================
+
+        function captureFrame() {
+
+            if (processing) {
+                return;
+            }
+
+
+            const video =
+                document.getElementById(
+                    "camera"
+                );
+
+
+            const canvas =
+                document.getElementById(
+                    "captureCanvas"
+                );
+
+
+            if (
+                !video.videoWidth ||
+                !video.videoHeight
+            ) {
+
+                return;
+
+            }
+
+
+            canvas.width =
+                video.videoWidth;
+
+
+            canvas.height =
+                video.videoHeight;
+
+
+            const context =
+                canvas.getContext(
+                    "2d"
+                );
+
+
+            // Mirror correction:
+            // camera is mirrored visually,
+            // so send normal orientation to Python.
+
+            context.save();
+
+            context.translate(
+                canvas.width,
+                0
+            );
+
+            context.scale(
+                -1,
+                1
+            );
+
+
+            context.drawImage(
+                video,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            context.restore();
+
+
+            const frame =
+                canvas.toDataURL(
+                    "image/jpeg",
+                    0.85
+                );
+
+
+            sendFrame(frame);
+
+        }
+
+
+        // =================================================
+        // SEND FRAME TO FLASK
+        // =================================================
+
+        async function sendFrame(frame) {
+
+            processing = true;
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/process_frame",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            body: JSON.stringify({
+
+                                image: frame
+
+                            })
+
+                        }
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Server returned " +
+                        response.status
+                    );
+
+                }
+
+
+                const result =
+                    await response.json();
+
+
+                console.log(
+                    "Python result:",
+                    result
+                );
+
+
+                // =================================================
+                // FACE DETECTED
+                // =================================================
+
+                if (
+                    result.success === true &&
+                    result.face_detected === true
+                ) {
+
+
+                    updateStatus(
+                        "✓ Face Detected",
+                        true
+                    );
+
+
+                    // -----------------------------------------
+                    // EMOTION
+                    // -----------------------------------------
+
+                    const emoji =
+                        result.emoji || "🙂";
+
+
+                    const emotion =
+                        result.emotion || "Unknown";
+
+
+                    document.getElementById(
+                        "emotion"
+                    ).innerText =
+                        emoji +
+                        " " +
+                        emotion;
+
+
+                    // -----------------------------------------
+                    // CONFIDENCE
+                    // -----------------------------------------
+
+                    const confidence =
+                        Number(
+                            result.confidence || 0
+                        );
+
+
+                    document.getElementById(
+                        "confidence"
+                    ).innerText =
+                        "Confidence: " +
+                        confidence.toFixed(2) +
+                        "%";
+
+
+                    // -----------------------------------------
+                    // CONFIDENCE BAR
+                    // -----------------------------------------
+
+                    const safeConfidence =
+                        Math.max(
+                            0,
+                            Math.min(
+                                100,
+                                confidence
+                            )
+                        );
+
+
+                    document.getElementById(
+                        "confidenceFill"
+                    ).style.width =
+                        safeConfidence +
+                        "%";
+
+
+                    // -----------------------------------------
+                    // FACE COUNT
+                    // -----------------------------------------
+
+                    document.getElementById(
+                        "faceCount"
+                    ).innerText =
+                        "Faces detected: " +
+                        result.face_count;
+
+
+                    // -----------------------------------------
+                    // FACE BOX
+                    // -----------------------------------------
+
+                    drawFaceBoxes(
+                        result.faces || []
+                    );
+
+                }
+
+
+                // =================================================
+                // NO FACE
+                // =================================================
+
+                else {
+
+                    updateStatus(
+                        "No Face Detected",
+                        false
+                    );
+
+
+                    document.getElementById(
+                        "emotion"
+                    ).innerText =
+                        "Waiting...";
+
+
+                    document.getElementById(
+                        "confidence"
+                    ).innerText =
+                        "Confidence: --";
+
+
+                    document.getElementById(
+                        "confidenceFill"
+                    ).style.width =
+                        "0%";
+
+
+                    document.getElementById(
+                        "faceCount"
+                    ).innerText =
+                        "Faces detected: 0";
+
+
+                    clearFaceBoxes();
+
+                }
+
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Frame processing error:",
+                    error
+                );
+
+
+                updateStatus(
+                    "Connection Error",
+                    false,
+                    true
+                );
+
+            }
+
+
+            processing = false;
+
+        }
+
+
+        // =================================================
+        // STATUS
+        // =================================================
+
+        function updateStatus(
+            text,
+            detected = false,
+            error = false
+        ) {
+
+            const status =
+                document.getElementById(
+                    "status"
+                );
+
+
+            status.innerText =
+                text;
+
+
+            status.classList.remove(
+                "detected"
+            );
+
+
+            status.classList.remove(
+                "error"
+            );
+
+
+            if (detected) {
+
+                status.classList.add(
+                    "detected"
+                );
+
+            }
+
+
+            if (error) {
+
+                status.classList.add(
+                    "error"
+                );
+
+            }
+
+        }
+
+
+        // =================================================
+        // DRAW FACE BOXES
+        // =================================================
+
+        function drawFaceBoxes(
+            faces
+        ) {
+
+            const video =
+                document.getElementById(
+                    "camera"
+                );
+
+
+            const canvas =
+                document.getElementById(
+                    "faceCanvas"
+                );
+
+
+            if (
+                !video.videoWidth ||
+                !video.videoHeight
+            ) {
+
+                return;
+
+            }
+
+
+            canvas.width =
+                video.videoWidth;
+
+
+            canvas.height =
+                video.videoHeight;
+
+
+            const context =
+                canvas.getContext(
+                    "2d"
+                );
+
+
+            context.clearRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+
+            // Python coordinates are based on
+            // the normal (non-mirrored) image.
+
+            faces.forEach(
+                face => {
+
+                    const x =
+                        Number(
+                            face.x
+                        );
+
+
+                    const y =
+                        Number(
+                            face.y
+                        );
+
+
+                    const width =
+                        Number(
+                            face.width
+                        );
+
+
+                    const height =
+                        Number(
+                            face.height
+                        );
+
+
+                    // Mirror X coordinate for
+                    // the displayed video.
+
+                    const mirroredX =
+                        canvas.width -
+                        x -
+                        width;
+
+
+                    // -----------------------------------------
+                    // Face rectangle
+                    // -----------------------------------------
+
+                    context.strokeStyle =
+                        "#6366f1";
+
+
+                    context.lineWidth =
+                        4;
+
+
+                    context.strokeRect(
+
+                        mirroredX,
+
+                        y,
+
+                        width,
+
+                        height
+
+                    );
+
+
+                    // -----------------------------------------
+                    // Label
+                    // -----------------------------------------
+
+                    context.fillStyle =
+                        "#6366f1";
+
+
+                    context.font =
+                        "bold 18px Arial";
+
+
+                    context.fillText(
+
+                        "Face",
+
+                        mirroredX,
+
+                        Math.max(
+                            22,
+                            y - 8
+                        )
+
+                    );
+
+                }
+            );
+
+        }
+
+
+        // =================================================
+        // CLEAR FACE BOXES
+        // =================================================
+
+        function clearFaceBoxes() {
+
+            const canvas =
+                document.getElementById(
+                    "faceCanvas"
+                );
+
+
+            const context =
+                canvas.getContext(
+                    "2d"
+                );
+
+
+            context.clearRect(
+
+                0,
+
+                0,
+
+                canvas.width,
+
+                canvas.height
+
+            );
+
+        }
+
+
+        // =================================================
+        // PAGE CLOSE / LEAVE
+        // =================================================
+
+        window.addEventListener(
+            "beforeunload",
+            function () {
+
+                stopCamera(false);
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
